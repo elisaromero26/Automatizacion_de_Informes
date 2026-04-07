@@ -1,0 +1,11 @@
+openai
+python-dotenv
+mysql-connector-python
+python-docx
+pywin32
+flask
+waitress
+Flask-MySQLdb
+Pillow
+lxml
+mysqlclient

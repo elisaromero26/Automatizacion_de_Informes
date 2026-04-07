@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Informes - DINÁMICA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e3a5f;
+            --secondary-blue: #2c4a70;
+            --bg-gradient: linear-gradient(135deg, #e9eff5 0%, #cbd9e9 100%);
+            --card-bg: #ffffff;
+            --text-main: #333;
+            --text-muted: #666;
+            --border: #e0e6ed;
+            --input-bg: #fff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        /* Botón superior (Toggle) */
+        .header-toggle {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+            width: 280px;
+            margin-bottom: 8px;
+        }
+        .header-toggle-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-transform: uppercase;
+        }
+        .header-toggle-arrow {
+            font-size: 0.6rem;
+            color: var(--primary-blue);
+            transition: transform 0.3s;
+        }
+        .header-toggle-arrow.open { transform: rotate(180deg); }
+
+        /* Panel contenedor */
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            width: 320px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 6px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .btn-main {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: background 0.2s;
+            margin-bottom: 5px;
+            width: 100%;
+        }
+        .btn-main:hover { background: #163050; }
+        .btn-main:disabled { background: #8fa8c2; cursor: not-allowed; }
+
+        /* Botón de descarga (estado post-generación) */
+        .btn-download {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: background 0.2s, transform 0.1s;
+            width: 100%;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        .btn-download:hover { background: #15803d; transform: scale(1.01); }
+        .btn-reset-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 4px;
+        }
+        .btn-reset {
+            background: none;
+            border: none;
+            font-size: 0.68rem;
+            color: #888;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 2px 0;
+        }
+        .btn-reset:hover { color: var(--primary-blue); }
+        .year-btn-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+        }
+        .year-input-wrap {
+            flex: 0 0 25%;
+        }
+        .btn-main-wrap {
+            flex: 1;
+        }
+        #btn-area { width: 100%; }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 15px;
+            padding: 12px;
+            border: 1px solid #f1f5f9;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #334155;
+            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .checkbox-item:hover { color: var(--primary-blue); }
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-blue);
+        }
+
+        /* Galería 2x2 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .img-slot {
+            aspect-ratio: 1.33;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .img-slot input { position: absolute; inset:0; opacity:0; z-index: 2; cursor:pointer;}
+        .img-slot img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .img-slot svg { width: 20px; color: var(--primary-blue); opacity: 0.3; }
+        .img-slot.has-img img { display: block; }
+        .img-slot.has-img svg { display: none; }
+        .img-slot.has-img { border-style: solid; border-color: var(--border); }
+
+        .img-card { display: flex; flex-direction: column; gap: 5px; }
+
+        #download-list {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .download-link {
+            background: #22c55e;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #notification {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            z-index: 9999;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        #notification.error { background: #ef4444; color: white; }
+        #notification.success { background: #22c55e; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="header-toggle" onclick="togglePanel()">
+        <span class="header-toggle-title" id="tech-name-display">GENERAR INFORME</span>
+        <span class="header-toggle-arrow" id="arrow">▼</span>
+    </div>
+
+    <!-- Panel principal -->
+    <div class="panel" id="main-panel">
+        
+        <!-- Año y Botón en la misma fila -->
+        <div class="year-btn-row">
+            <div class="year-input-wrap">
+                <input type="number" id="year" value="2026" placeholder="Año">
+            </div>
+            <div class="year-input-wrap" style="flex: 1;">
+                <select id="project-id" style="width: 100%; padding: 12px 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; color: var(--text-main); background: white;">
+                    <option value="1">Cargando proyectos...</option>
+                </select>
+            </div>
+            <div class="btn-main-wrap" id="btn-area">
+                <button class="btn-main" id="btn-gen" onclick="generateReports()" style="margin-bottom: 0;">GENERAR REPORTES</button>
+            </div>
+        </div>
+
+        <!-- Selección de Meses -->
+        <div class="field-group">
+            <label class="field-label">Selecciona los meses</label>
+            <div class="months-grid">
+                <label class="checkbox-item"><input type="checkbox" value="1"> Enero</label>
+                <label class="checkbox-item"><input type="checkbox" value="2"> Febrero</label>
+                <label class="checkbox-item"><input type="checkbox" value="3"> Marzo</label>
+                <label class="checkbox-item"><input type="checkbox" value="4"> Abril</label>
+                <label class="checkbox-item"><input type="checkbox" value="5"> Mayo</label>
+                <label class="checkbox-item"><input type="checkbox" value="6"> Junio</label>
+                <label class="checkbox-item"><input type="checkbox" value="7"> Julio</label>
+                <label class="checkbox-item"><input type="checkbox" value="8"> Agosto</label>
+                <label class="checkbox-item"><input type="checkbox" value="9"> Septiembre</label>
+                <label class="checkbox-item"><input type="checkbox" value="10"> Octubre</label>
+                <label class="checkbox-item"><input type="checkbox" value="11"> Noviembre</label>
+                <label class="checkbox-item"><input type="checkbox" value="12"> Diciembre</label>
+            </div>
+        </div>
+
+        <!-- Galería Fotográfica 2x2 -->
+        <div class="field-group">
+            <label class="field-label">Adjuntar Galería Fotográfica (4 Espacios)</label>
+            <div class="gallery-grid">
+                <!-- Foto 1 -->
+                <div class="img-card">
+                    <div class="img-slot" id="slot-1">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+                        <input type="file" accept="image/*" onchange="previewImg(this, 'slot-1')">
+                        <img class="img-preview">
+                    </div>
+                </div>
+                <!-- Foto 2 -->
+                <div class="img-card">
+                    <div class="img-slot" id="slot-2">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+                        <input type="file" accept="image/*" onchange="previewImg(this, 'slot-2')">
+                        <img class="img-preview">
+                    </div>
+                </div>
+                <!-- Foto 3 -->
+                <div class="img-card">
+                    <div class="img-slot" id="slot-3">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+                        <input type="file" accept="image/*" onchange="previewImg(this, 'slot-3')">
+                        <img class="img-preview">
+                    </div>
+                </div>
+                <!-- Foto 4 -->
+                <div class="img-card">
+                    <div class="img-slot" id="slot-4">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+                        <input type="file" accept="image/*" onchange="previewImg(this, 'slot-4')">
+                        <img class="img-preview">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ID oculto pero accesible -->
+        <input type="hidden" id="tech-id">
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        let currentTechId = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const parts = window.location.pathname.split('/');
+            if (parts[1] === 'tecnico' && parts[2]) {
+                const id = parts[2];
+                document.getElementById('tech-id').value = id;
+                loadTechData(id);
+            }
+            loadProjects();
+        });
+
+        async function loadProjects() {
+            try {
+                const res = await fetch('/proyectos');
+                const data = await res.json();
+                if (res.ok) {
+                    const select = document.getElementById('project-id');
+                    select.innerHTML = '';
+                    data.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = p.nombre;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.error("Error cargando proyectos:", e);
+                const select = document.getElementById('project-id');
+                select.innerHTML = '<option value="1">Proyecto DINÁMICA (Manual)</option>';
+            }
+        }
+
+        async function loadTechData(id) {
+            try {
+                const res = await fetch(`/tecnico/${id}`);
+                const data = await res.json();
+                if (res.ok) {
+                    showNotify('Técnico verificado', 'success');
+                } else {
+                    showNotify('El técnico no existe en la base de datos', 'error');
+                }
+            } catch (e) { showNotify('Error de conexión con la DB', 'error'); }
+        }
+
+        function togglePanel() {
+            const panel = document.getElementById('main-panel');
+            const arrow = document.getElementById('arrow');
+            const isOpen = panel.style.display === 'flex';
+            
+            if (isOpen) {
+                panel.style.display = 'none';
+                arrow.classList.remove('open');
+            } else {
+                panel.style.display = 'flex';
+                arrow.classList.add('open');
+            }
+        }
+
+        function previewImg(input, slotId) {
+            const slot = document.getElementById(slotId);
+            const img = slot.querySelector('.img-preview');
+            if (input.files && input.files[0]) {
+                const r = new FileReader();
+                r.onload = e => { img.src = e.target.result; slot.classList.add('has-img'); };
+                r.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function fullReset() {
+            const panel = document.getElementById('main-panel');
+            const arrow = document.getElementById('arrow');
+            panel.style.display = 'none';
+            arrow.classList.remove('open');
+            document.getElementById('year').value = "2026";
+            document.querySelectorAll('.months-grid input').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.img-slot').forEach(slot => {
+                slot.classList.remove('has-img');
+                const img = slot.querySelector('.img-preview');
+                if (img) img.src = '';
+                const input = slot.querySelector('input[type="file"]');
+                if (input) input.value = '';
+            });
+            resetBtn_fn();
+        }
+
+        async function generateReports() {
+            const techId = document.getElementById('tech-id').value;
+            const year = document.getElementById('year').value;
+            const projectId = document.getElementById('project-id').value;
+            const months = Array.from(document.querySelectorAll('.months-grid input:checked')).map(cb => cb.value);
+
+            if (!techId) { showNotify('Falta el ID del técnico (vía URL)', 'error'); return; }
+            if (months.length === 0) { showNotify('Selecciona al menos un mes', 'error'); return; }
+
+            const btn = document.getElementById('btn-gen');
+            btn.disabled = true;
+            btn.textContent = 'PROCESANDO...';
+
+            const formData = new FormData();
+            formData.append('tech_id', techId);
+            formData.append('year', year);
+            formData.append('id_proyecto', projectId);
+            formData.append('months', JSON.stringify(months));
+            formData.append('img_descs', JSON.stringify(["", "", "", ""]));
+            document.querySelectorAll('.img-slot input').forEach(inp => {
+                if (inp.files[0]) formData.append('images', inp.files[0]);
+            });
+
+            try {
+                const response = await fetch('/reportes', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.success) {
+                    const area = document.getElementById('btn-area');
+                    area.innerHTML = '';
+                    data.files.forEach((f, idx) => {
+                        const a = document.createElement('a');
+                        a.href = `/download/${encodeURIComponent(f)}`;
+                        a.className = 'btn-download';
+                        a.setAttribute('download', f);
+                        a.innerHTML = '&#11015; ' + (data.files.length === 1 ? 'DESCARGAR DOCUMENTO' : f);
+                        area.appendChild(a);
+                        showNotify('Reporte generado. Haz clic para descargar.', 'success');
+                    });
+                } else {
+                    showNotify('Error: ' + data.error, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'GENERAR REPORTES';
+                }
+            } catch (e) {
+                showNotify('Error de red detectado', 'error');
+                btn.disabled = false;
+                btn.textContent = 'GENERAR REPORTES';
+            }
+        }
+
+        function resetBtn_fn() {
+            const area = document.getElementById('btn-area');
+            area.innerHTML = '<button class="btn-main" id="btn-gen" onclick="generateReports()">GENERAR REPORTES</button>';
+        }
+
+        function showNotify(msg, type) {
+            const n = document.getElementById('notification');
+            n.textContent = msg; n.className = type; n.style.display = 'block';
+            setTimeout(() => n.style.display = 'none', 3000);
+        }
+    </script>
+</body>
+</html>
